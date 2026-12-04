@@ -33,22 +33,29 @@
             Seller Dashboard
           </router-link>
         </template>
-        <router-link to="/cart" class="cart-link flex items-center space-x-2 px-4 py-2 rounded-md">
-          <div class="relative">
+        <router-link to="/cart" class="cart-link">
+          <div class="cart-link-div">
             <span 
-              v-if="cartItemCount" 
-              class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center"
+              v-if="cartItemCount>9" 
+              class="cart-count-plus"
+            >
+              {{ '9+' }}
+            </span>
+
+            <span 
+              v-else-if="cartItemCount" 
+              class="cart-count"
             >
               {{ cartItemCount }}
             </span>
+
             <img src="@/assets/cart-icon.png" alt="Cart" class="cart-icon" />
           </div>
-          <span class="cart-text font-medium hide-on-mobile">Cart</span>
         </router-link>
         <template v-if="isAuthenticated">
-          <router-link v-if="isSuperAdmin || isAdmin" to="/admin" class="admin-link">
+          <!-- <router-link v-if="isSuperAdmin || isAdmin" to="/admin" class="admin-link">
             {{ isSuperAdmin ? 'Superadmin' : 'Admin' }}
-          </router-link>
+          </router-link> -->
           <div class="user-nav-container" @mouseover="showDropdown = true" @mouseleave="showDropdown = false">
             <div class="user-nav">
               <div class="avatar">
@@ -64,10 +71,13 @@
                   <span class="avatar-initials">{{ userInitials }}</span>
                 </template>
               </div>
-              <span class="username hide-on-mobile">{{ authStore.user.username }}</span>
+              <!-- <span class="username hide-on-mobile">{{ authStore.user.username }}</span> -->
             </div>
             <!-- Dropdown Menu -->
             <div v-show="showDropdown" class="dropdown-menu">
+              <router-link v-if="isSuperAdmin || isAdmin" to="/admin" class="dropdown-item">
+                {{ isSuperAdmin ? 'Superadmin' : 'Admin' }}
+              </router-link>
               <router-link to="/profile" class="dropdown-item">
                 <span class="icon">👤</span> My Profile
               </router-link>
@@ -111,33 +121,6 @@
           </div>
           <router-link to="/login" class="login-btn">Login</router-link>
         </template>
-        <!-- Notifications Button -->
-        <div class="notifications" @click="toggleNotifications">
-          <div class="notification-icon">
-            🔔
-            <span v-if="unreadNotifications" class="notification-badge">
-              {{ unreadNotifications }}
-            </span>
-          </div>
-          <!-- Notifications Dropdown -->
-          <div v-show="showNotifications" class="notifications-dropdown">
-            <div class="notifications-header">
-              <h3>Notifications</h3>
-              <button @click="markAllAsRead" class="mark-read-btn">Mark all as read</button>
-            </div>
-            <div class="notifications-list">
-              <div v-if="!notifications.length" class="no-notifications">
-                No new notifications
-              </div>
-              <div v-else v-for="notification in notifications" 
-                   :key="notification.id" 
-                   :class="['notification-item', { unread: !notification.read }]">
-                {{ notification.message }}
-                <span class="notification-time">{{ notification.time }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </nav>
   </header>
@@ -288,7 +271,8 @@ export default defineComponent({
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1650px;
+  max-width: 1450px;
+  max-height: 60px;
   margin: 0 auto;
 }
 
@@ -315,10 +299,10 @@ export default defineComponent({
   align-items: center;
 }
 
-.nav-links a {
+.nav-links a:not(.cart-link) {
   color: #ebebeb;
   text-decoration: none;
-  padding: 0.25rem 0.75rem;
+  padding: 0.45rem 0.75rem;
   border-radius: 4px;
   transition: background-color 0.3s;
 }
@@ -332,26 +316,48 @@ export default defineComponent({
 }
 
 .cart-link {
+  padding: 0.25rem 0.75rem;
+  font-size: 16px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.cart-link-div {
   position: relative;
-  padding: 2px 6px;
+  display: flex;
+  align-items: center;
 }
 
 
 .cart-count {
+  min-width: 18px;
+  min-height: 19px;
   position: absolute;
-  top: -8px;
-  right: 0px;
-  background-color: #e74c3c;
-  color: white;
-  border-radius: 50%;
-  padding: 2px 6px;
+  bottom: 11px;
+  left: 26px;
+  background-color: #a84b11;
+  color: rgb(255, 255, 255);
+  border-radius: 100%;
+  padding: 1.25px 6.5px 0px 6.5px;
+  font-size: 12px;
+}
+
+.cart-count-plus {
+  min-width: 18px;
+  min-height: 19px;
+  position: absolute;
+  bottom: 11px;
+  left: 26px;
+  background-color: #a84b11;
+  color: rgb(255, 255, 255);
+  border-radius: 100%;
+  padding: 1.25px 1.75px 0px 3px;
   font-size: 12px;
 }
 
 .cart-icon {
-  max-width: 35px; /* Adjust the size as needed */
-  height: 35px; /* Adjust the size as needed */
-  vertical-align: middle; /* Align the icon properly */
+  max-width: 35px; 
+  height: 30px; 
 }
 
 
@@ -421,9 +427,8 @@ export default defineComponent({
   position: absolute;
   top: calc(100% + 0px);
   left: 0;
-  background-color: hsl(0, 0%, 100%);
+  background-color: hsl(91, 49%, 29%);
   border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
   width: 150px;
   z-index: 1000;
 }
@@ -438,7 +443,7 @@ export default defineComponent({
 }
 
 .dropdown-item:hover {
-  background-color: #f5f5f5;
+  background-color: #dcc750;
 }
 
 .icon {
@@ -447,13 +452,14 @@ export default defineComponent({
 
 .logout-item {
   border-top: 1px solid #eee;
-  color: #e74c3c;
+  color: #e06557;
   width: 100%;
   text-align: left;
   background: none;
   border: none;
   cursor: pointer;
   font-size: 1rem;
+  border-radius: 8px
 }
 
 .notifications {
