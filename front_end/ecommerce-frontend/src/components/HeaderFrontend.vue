@@ -6,58 +6,50 @@
       <router-link to="/" class="logo">
         <img src="@/assets/logo.png" alt="Logo" class="logo-image" />
       </router-link>
-      <SearchBar :categories="categories" />
-      <div class="nav-links">
-        <router-link to="/products" class="products-link" @click.native="resetFilters">Products</router-link>
-        <!-- <router-link 
-          v-if="isAuthenticated && !isSeller"
+      <div class="search-wrapper">
+        <SearchBar :categories="categories" />
+      </div>
+      <router-link to="/products" class="products-link" @click.native="resetFilters">Products</router-link>
+      <template v-if="isAuthenticated">
+        <router-link 
+          v-if="!isSeller && !isAdmin && !isSuperAdmin"
           to="/seller-registration"
           class="seller-link"
         >
           Become a Seller
-        </router-link> -->
-        <!-- Seller Links -->
-        <template v-if="isAuthenticated">
-          <router-link 
-            v-if="!isSeller && !isAdmin && !isSuperAdmin"
-            to="/seller-registration"
-            class="seller-link"
-          >
-            Become a Seller
-          </router-link>
-          <router-link 
-            v-else-if="isSeller && !isAdmin && !isSuperAdmin"
-            to="/seller"
-            class="seller-link"
-          >
-            Seller Dashboard
-          </router-link>
-        </template>
-        <router-link to="/cart" class="cart-link">
-          <div class="cart-link-div">
-            <span 
-              v-if="cartItemCount>9" 
-              class="cart-count-plus"
-            >
-              {{ '9+' }}
-            </span>
-
-            <span 
-              v-else-if="cartItemCount" 
-              class="cart-count"
-            >
-              {{ cartItemCount }}
-            </span>
-
-            <img src="@/assets/cart-icon.png" alt="Cart" class="cart-icon" />
-          </div>
         </router-link>
+        <router-link 
+          v-else-if="isSeller && !isAdmin && !isSuperAdmin"
+          to="/seller"
+          class="seller-link"
+        >
+          Seller Dashboard
+        </router-link>
+      </template>
+      <router-link to="/cart" class="cart-link">
+        <div class="cart-link-div">
+          <span 
+            v-if="cartItemCount>9" 
+            class="cart-count-plus"
+          >
+            {{ '9+' }}
+          </span>
+
+          <span 
+            v-else-if="cartItemCount" 
+            class="cart-count"
+          >
+            {{ cartItemCount }}
+          </span>
+
+          <img src="@/assets/cart-icon.png" alt="Cart" class="cart-icon" />
+        </div>
+      </router-link>
+      
+      
         <template v-if="isAuthenticated">
-          <!-- <router-link v-if="isSuperAdmin || isAdmin" to="/admin" class="admin-link">
-            {{ isSuperAdmin ? 'Superadmin' : 'Admin' }}
-          </router-link> -->
-          <div class="user-nav-container" @mouseover="showDropdown = true" @mouseleave="showDropdown = false">
-            <div class="user-nav">
+          <div class="user-nav-container" @click="showDropdown = !showDropdown">
+            <div class="user-nav" ref="reference">
               <div class="avatar">
                 <template v-if="profilePicUrl">
                   <img 
@@ -71,28 +63,65 @@
                   <span class="avatar-initials">{{ userInitials }}</span>
                 </template>
               </div>
-              <!-- <span class="username hide-on-mobile">{{ authStore.user.username }}</span> -->
+              <div>
+                <template v-if="isSuperAdmin || isAdmin">
+                  <div class="admin-link">
+                    {{ isSuperAdmin ? 'Superadmin' : 'Admin' }}
+                  </div>
+                </template>
+                <template v-else>
+                  <div style="padding : 0.1rem"></div>
+                </template>
+              </div>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#a0a0a0"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                :class="{ 'rotated': showDropdown }"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </div>
+
+
+
+
             <!-- Dropdown Menu -->
-            <div v-show="showDropdown" class="dropdown-menu">
+            <div
+              v-show="showDropdown"
+              ref="floating"
+              class="dropdown-menu"
+              :style="floatingStyles"
+            >
               <router-link v-if="isSuperAdmin || isAdmin" to="/admin" class="dropdown-item">
-                {{ isSuperAdmin ? 'Superadmin' : 'Admin' }}
+                <img src="@/assets/dashboard-icon.svg" alt="Cart" class="dropdown-icon" />                
+                Dashboard
               </router-link>
               <router-link to="/profile" class="dropdown-item">
-                <span class="icon">👤</span> My Profile
+                <img src="@/assets/profile-icon.svg" alt="Cart" class="dropdown-icon" />
+                My Profile
               </router-link>
               <router-link to="/orders" class="dropdown-item">
-                <span class="icon">📦</span> Orders
-              </router-link>
-              <router-link to="/wishlist" class="dropdown-item">
-                <span class="icon">❤️</span> Wishlist
+                <img src="@/assets/orders-icon.svg" alt="Cart" class="dropdown-icon" />
+                <div>Orders</div>
               </router-link>
               <button @click="handleLogout" class="dropdown-item logout-item">
-                <span class="icon">🚪</span> Logout
+                <img src="@/assets/logout-icon.svg" alt="Cart" class="logout-icon" /> 
+                Logout
               </button>
             </div>
+
+
+
+
+
             <!-- Avatar Upload Menu -->
-            <div v-if="showAvatarMenu" class="avatar-upload-menu">
+            <div v-if="showAvatarMenu" class="avatar-upload-menu" @click.stop>
               <input
                 type="file"
                 ref="avatarInput"
@@ -106,6 +135,11 @@
             </div>
           </div>
         </template>
+
+
+
+
+
         <template v-else>
           <div class="user-nav-container">
             <div class="user-nav">
@@ -120,8 +154,8 @@
             </div>
           </div>
           <router-link to="/login" class="login-btn">Login</router-link>
-        </template>
-      </div>
+        </template> 
+
     </nav>
   </header>
 </template>
@@ -135,6 +169,12 @@ import SearchBar from './SearchBar.vue';
 import { useCategoryStore } from '../stores/category';
 import { useFilterStore } from '../stores/useFilterStore';
 import guestAvatar from '@/assets/guest-avatar.png';
+import {
+  useFloating,
+  offset,
+  shift,
+  autoUpdate
+} from '@floating-ui/vue';
 
 export default defineComponent({
   name: 'HeaderFrontend',
@@ -148,6 +188,24 @@ export default defineComponent({
     const filterStore = useFilterStore();
 
     const showDropdown = ref(false);
+    const reference = ref(null);
+    const floating = ref(null);
+
+    const { floatingStyles } = useFloating(
+      reference,
+      floating,
+      {
+        placement: 'bottom',
+        middleware: [
+          offset(18),
+          shift({
+            padding: 16
+          })
+        ],
+        whileElementsMounted: autoUpdate
+      }
+    );
+
     const showNotifications = ref(false);
     const showAvatarMenu = ref(false);
     const avatarInput = ref(null);
@@ -253,7 +311,10 @@ export default defineComponent({
       categories,
       resetFilters,
       guestAvatar,
-      profilePicUrl
+      profilePicUrl,
+      floatingStyles,
+      reference,
+      floating,
     };
   }
 });
@@ -274,32 +335,11 @@ export default defineComponent({
   max-width: 1450px;
   max-height: 60px;
   margin: 0 auto;
+  gap: 1.5rem
 }
 
-.logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #b8be5e;
-  /* max-width: 185px; */
-  text-decoration: none;
-}
 
-.logo-image {
-  height: 55px; /* Adjust the height as needed */
-  width: auto; /* Maintain aspect ratio */
-  min-width: 165px;
-  /* margin: auto; */
-  margin-left: 20px;
-  margin-right: 20px;
-}
-
-.nav-links {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.nav-links a:not(.cart-link) {
+.nav a:not(.logo, .cart-link) {
   color: #ebebeb;
   text-decoration: none;
   padding: 0.45rem 0.75rem;
@@ -307,16 +347,35 @@ export default defineComponent({
   transition: background-color 0.3s;
 }
 
-.nav-links a:hover {
+.nav a:hover:not(.logo) {
   background-color: #214e0f;
 }
 
-.products-link{
-  margin-left: 10px;
+.logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #b8be5e;
+  padding : 0.45rem 0rem;
+  text-decoration: none;
 }
 
+.logo-image {
+  height: 55px; /* Adjust the height as needed */
+  width: auto; /* Maintain aspect ratio */
+  min-width: 165px;
+  margin: auto;
+}
+
+
+.search-wrapper {
+  flex: 1 1 400px;
+  max-width: 800px;
+  min-width: 180px;
+}
+
+
 .cart-link {
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.85rem 0.25rem 0.75rem;
   font-size: 16px;
   border-radius: 4px;
   transition: background-color 0.3s;
@@ -371,7 +430,10 @@ export default defineComponent({
   color: white !important;
 }
 
+
 .user-nav-container {
+  display: flex;
+  align-items: center;
   position: relative;
   cursor: pointer;
 }
@@ -379,10 +441,18 @@ export default defineComponent({
 .user-nav {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   background-color: #04221F;
+  margin: 0 auto;
+}
+
+.user-nav svg {
+  transition: transform 0.2s ease;
+}
+
+.user-nav svg.rotated {
+  transform: rotate(180deg);
 }
 
 .avatar {
@@ -402,10 +472,20 @@ export default defineComponent({
 }
 
 .username {
-  color: #cea532;
+  color: #c4a553;
   font-size: 14px;
+  padding: 0rem 0.5rem;
 }
 
+.admin-link {
+  color: #c4a553;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0rem 0.5rem;
+}
+
+
+/* 
 @media (max-width: 768px) {
   .nav {
     flex-direction: column;
@@ -416,30 +496,49 @@ export default defineComponent({
     flex-wrap: wrap;
     justify-content: center;
   }
-}
+} */
 
-.user-nav {
+/* .user-nav {
   position: relative;
   cursor: pointer;
-}
+} */
+
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0px);
-  left: 0;
   background-color: hsl(91, 49%, 29%);
   border-radius: 8px;
   width: 150px;
   z-index: 1000;
 }
 
+
 .dropdown-item {
+  height: 50px;
+  width: 150px;
   display: flex;
   align-items: center;
   padding: 0.75rem 1rem;
   color: #333;
   text-decoration: none;
   transition: background-color 0.2s;
+}
+
+.dropdown-icon {
+  width: 50%;
+  height: 50%;
+  flex-grow: 0;
+  flex-basis: 0%;
+  padding: 0px 8px 0px 0px
+}
+
+
+.logout-icon {
+  position: absolute;
+  left: 12px;
+  max-width: 30px;
+  max-height: 100%;
+  padding: 0px 8px 0px 0px
 }
 
 .dropdown-item:hover {
@@ -452,110 +551,28 @@ export default defineComponent({
 
 .logout-item {
   border-top: 1px solid #eee;
-  color: #e06557;
+  color: #db7851;
   width: 100%;
   text-align: left;
   background: none;
   border: none;
   cursor: pointer;
   font-size: 1rem;
-  border-radius: 8px
-}
-
-.notifications {
-  position: relative;
-  cursor: pointer;
-}
-
-.notification-icon {
-  position: relative;
-  padding: 0.5rem;
-  font-size: 1.25rem;
-  margin-right: 10px;
-}
-
-.notification-badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  background-color: #e74c3c;
-  color: white;
-  border-radius: 50%;
-  padding: 2px 6px;
-  font-size: 12px;
-  min-width: 20px;
-  text-align: center;
-}
-
-.notifications-dropdown {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  background-color: white;
   border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  width: 300px;
-  margin-top: 0.5rem;
-  z-index: 1000;
+  padding-left: 2.5rem;
 }
 
-.notifications-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  border-bottom: 1px solid #eee;
-}
-
-.notifications-header h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.mark-read-btn {
-  background: none;
-  border: none;
-  color: #3498db;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-
-.notifications-list {
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.notification-item {
-  padding: 1rem;
-  border-bottom: 1px solid #eee;
-  background-color: white;
-  transition: background-color 0.2s;
-}
-
-.notification-item.unread {
-  background-color: #f8f9fa;
-}
-
-.notification-item:hover {
-  background-color: #f5f5f5;
-}
-
-.notification-time {
-  display: block;
-  font-size: 0.75rem;
-  color: #666;
-  margin-top: 0.25rem;
-}
-
-.no-notifications {
-  padding: 1rem;
-  text-align: center;
-  color: #666;
+.logout-item:hover {
+    color: #813921;
 }
 
 
 
-@media (max-width: 1024px) {
+
+
+
+
+/* @media (max-width: 1024px) {
   .hide-on-mobile {
     display: none;
   }
@@ -625,7 +642,7 @@ export default defineComponent({
     font-size: 0.875rem;
     padding: 0.25rem 0.5rem;
   }
-}
+} */
 
 
 .avatar-image {
@@ -652,7 +669,7 @@ export default defineComponent({
   font-size: 14px;
 }
 
-.user-nav-container {
+/* .user-nav-container {
   position: relative;
   cursor: pointer;
 }
@@ -663,11 +680,8 @@ export default defineComponent({
   gap: 0.5rem;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
-  background-color: #04221F;
-}
+  background-color: #220404;
+} */
 
-.username {
-  color: #cea532;
-  font-size: 14px;
-}
+
 </style>

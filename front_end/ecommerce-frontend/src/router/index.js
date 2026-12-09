@@ -97,10 +97,10 @@ const routes = [
     path: '/orders', 
     component: () => import('@/components/OrdersPage.vue')
   },
-  { 
-    path: '/wishlist', 
-    component: () => import('@/components/WishlistPage.vue')
-  },
+  // { 
+  //   path: '/wishlist', 
+  //   component: () => import('@/components/WishlistPage.vue')
+  // },
  
 
 {
