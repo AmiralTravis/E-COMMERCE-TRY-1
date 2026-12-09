@@ -139,13 +139,6 @@
   };
 
   const handleQuickFilterClick = async (filterId) => {
-    // Don't let a store error block the scroll
-    try {
-      toggleFilter(filterId);
-    } catch (e) {
-      console.error('toggleFilter failed:', e);
-    }
-
     // If not on the home page, go there first, then scroll
     if (route.path !== '/') {
       await router.push('/');
