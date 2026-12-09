@@ -80,7 +80,7 @@
       </div>
     </section> -->
      <!-- Enhanced Featured Categories Section -->
-  <section class="featured-categories py-16 bg-gradient-to-b from-gray-50 to-white">
+  <section id="featured" class="featured-categories py-16 bg-gradient-to-b from-gray-50 to-white">
     <div class="mx-auto px-4">
       <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">
         <span class="relative">
@@ -111,7 +111,7 @@
     </div>
   </section>
     <!-- Best Sellers Section (New) -->
-    <section class="best-seller bg-white ">
+    <section id="popular" class="best-seller bg-white ">
       <div class=" mx-auto px-16">
         <h2 class="text-4xl font-bold text-center mt-6 mb-8 text-gray-800">
           <span class="relative">
@@ -124,7 +124,7 @@
     </section>
 
     <!-- New Arrivals Section (New) -->
-    <section class="new-arrivals bg-white ">
+    <section id="new" class="new-arrivals bg-white ">
       <div class="">
         
         <NewArrivalsCarousel  />
@@ -132,7 +132,7 @@
     </section>      
  
     <!-- Discounted Products Section (New) -->
-    <section class="discount-section bg-gray-50">
+    <section id="sale" class="discount-section bg-gray-50">
     <div class="mx-auto px-4">
       <h2 class="text-4xl font-bold mb-12 text-center text-gray-800">
         <span class="relative">
@@ -618,6 +618,11 @@ export default {
 <style scoped>
 /* Import Poppins font from Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* Offset anchor scrolling so sticky headers don't cover the section */
+section[id] {
+  scroll-margin-top: 80px; /* adjust to your navbar + subnav height */
+}
 
 /* Apply Poppins font to the entire homepage */
 .home {

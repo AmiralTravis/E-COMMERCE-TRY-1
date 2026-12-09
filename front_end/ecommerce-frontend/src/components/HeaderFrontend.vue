@@ -669,19 +669,5 @@ export default defineComponent({
   font-size: 14px;
 }
 
-/* .user-nav-container {
-  position: relative;
-  cursor: pointer;
-}
-
-.user-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  background-color: #220404;
-} */
-
 
 </style>

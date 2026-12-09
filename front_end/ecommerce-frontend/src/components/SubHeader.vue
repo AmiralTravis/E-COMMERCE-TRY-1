@@ -4,10 +4,10 @@
       class="bg-[#04221F]/90 text-gray-100 py-0 shadow-md duration-0"
      
     >
-      <div class="max-w-7xl mx-auto px-4">
+      <div class="max-w-7xl mx-auto">
         <!-- Main Categories -->
         <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-6 overflow-x-auto scrollbar-hide">
+          <div class="flex items-center space-x-16">
             <div 
               v-for="category in mainCategories" 
               :key="category.id"
@@ -29,26 +29,37 @@
                 @mouseenter="activeCategory = category.id"
                 @mouseleave="activeCategory = null"
               >
-                <router-link
+          
+                <a
                   v-for="subCat in category.subCategories"
                   :key="subCat.id"
-                  :to="{ path: '/products', query: { category: subCat.id }}"
+                  :href="`/products?page=1&minPrice=0&maxPrice=5000&categories=${subCat.id.replace(/ /g, '+')}`"
                   class="block px-4 py-2 text-gray-800 hover:bg-gray-100 transition-colors"
                 >
                   {{ subCat.name }}
-                </router-link>
+                </a>
               </div>
             </div>
           </div>
   
+
+          <!-- Vertical Divider -->
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-px text-white/30 shrink-0"
+            viewBox="0 0 1 24"
+            fill="currentColor"
+          >
+            <path d="M0 0h1v24H0z" />
+          </svg>
+
           <!-- Quick Filters -->
-          <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-16 shrink-0">
             <button 
               v-for="filter in quickFilters" 
               :key="filter.id"
-              @click="toggleFilter(filter.id)"
-              class="px-3 py-1 rounded-full text-sm transition-colors"
-              :class="activeFilters.includes(filter.id) ? 'bg-green-600 text-white' : 'bg-gray-700 hover:bg-gray-600'"
+              @click="handleQuickFilterClick(filter.id)"
+              class=" quick-filter px-3 py-1 text-sm transition-colors"
             >
               {{ filter.name }}
             </button>
@@ -59,14 +70,14 @@
   </template>
   
   <script setup>
-  import { ref, onMounted, onUnmounted } from 'vue';
-  import { useFilterStore } from '../stores/useFilterStore';
+  import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+  import { useRouter, useRoute } from 'vue-router';
   
-  const filterStore = useFilterStore();
   const activeCategory = ref(null);
   const showSubHeader = ref(true);
   const lastScrollPosition = ref(0);
-  const activeFilters = ref([]);
+  const router = useRouter();
+  const route = useRoute();
   
   // Sample data - Replace with your actual data from API/store
   const mainCategories = ref([
@@ -74,42 +85,77 @@
       id: 1,
       name: 'Electronics',
       subCategories: [
-        { id: 'phones', name: 'Phones' },
-        { id: 'laptops', name: 'Laptops' },
-        { id: 'accessories', name: 'Accessories' }
+        { id: 'Laptops', name: 'Laptops' },
+        { id: 'Smartphones', name: 'Smartphones' },
+        { id: 'Wearables', name: 'Wearables' },
+        { id: 'Headphones', name: 'Headphones' },
+        { id: 'Cameras', name: 'Cameras' },
+        { id: 'Gaming Consoles', name: 'Gaming Consoles' }
       ]
     },
     {
       id: 2,
-      name: 'Clothing',
+      name: 'Home Appliances',
       subCategories: [
-        { id: 'mens', name: "Men's Wear" },
-        { id: 'womens', name: "Women's Wear" },
-        { id: 'kids', name: "Kids' Wear" }
+        { id: 'Kitchen Appliances', name: 'Kitchen Appliances' },
+        { id: 'Air Purifiers', name: 'Air Purifiers' },
+        { id: 'Vacuum Cleaners', name: 'Vacuum Cleaners' }
       ]
     },
-    { id: 3, name: 'New Arrivals' },
-    { id: 4, name: 'Sale' },
-    { id: 5, name: 'Trending' }
+    {
+      id: 3,
+      name: 'Furniture',
+      subCategories: [
+        { id: 'Ergonomic Chairs', name: 'Ergonomic Chairs' },
+        { id: 'Desks Tables', name: 'Desks and Tables' }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Fashion Accessories',
+      subCategories: [
+        { id: 'Clothing', name: 'Clothing' },
+        { id: 'Watches', name: 'Watches' },
+        { id: 'Shoes', name: 'Shoes' },
+        { id: 'Bags', name: 'Bags' }
+      ]
+    }
   ]);
   
   const quickFilters = ref([
-    { id: 'new', name: '🆕 New' },
-    { id: 'sale', name: '🏷️ On Sale' },
-    { id: 'popular', name: '🔥 Popular' },
-    { id: 'featured', name: '⭐ Featured' }
+    { id: 'new', name: 'New' },
+    { id: 'sale', name: 'On Sale' },
+    { id: 'popular', name: 'Popular' },
+    { id: 'featured', name: 'Featured' }
   ]);
   
-  const toggleFilter = (filterId) => {
-    const index = activeFilters.value.indexOf(filterId);
-    if (index === -1) {
-      activeFilters.value.push(filterId);
+  const scrollToSection = (id) => {
+    const section = document.getElementById(id);
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      activeFilters.value.splice(index, 1);
+      console.warn(`[SubHeader] No element with id="${id}" found on this page`);
     }
-    filterStore.updateFilters({ quickFilters: activeFilters.value });
   };
-  
+
+  const handleQuickFilterClick = async (filterId) => {
+    // Don't let a store error block the scroll
+    try {
+      toggleFilter(filterId);
+    } catch (e) {
+      console.error('toggleFilter failed:', e);
+    }
+
+    // If not on the home page, go there first, then scroll
+    if (route.path !== '/') {
+      await router.push('/');
+      await nextTick();
+      setTimeout(() => scrollToSection(filterId), 150);
+    } else {
+      scrollToSection(filterId);
+    }
+  };
+
   // Hide/show subheader on scroll
   const handleScroll = () => {
     const currentScrollPosition = window.scrollY;
@@ -143,6 +189,10 @@
   }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+
+  .quick-filter {
+    color : #64a33b
   }
   </style>
   
