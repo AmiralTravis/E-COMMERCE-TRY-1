@@ -53,6 +53,7 @@ export const useAuthStore = defineStore('auth', {
 
         const { user } = response.data; // Tokens are handled via cookies
         this.setAuth(user);
+        await this.fetchUserData();
 
         const cartStore = useCartStore();
         await cartStore.syncLocalCartWithServer();
@@ -88,6 +89,11 @@ async checkAuth() {
     if (!success && !this.isRefreshing) {
       await this.refreshToken();
     }
+
+    if (this.isAuthenticated) {
+      await this.fetchUserData();
+    }
+
     return this.isAuthenticated;
   } catch (error) {
     this.clearAuth();

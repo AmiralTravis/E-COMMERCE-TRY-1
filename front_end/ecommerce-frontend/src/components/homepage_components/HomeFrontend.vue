@@ -58,58 +58,35 @@
         ></button>
       </div>
     </section>
-
-    <!-- Featured Categories Section (Enhanced from original) -->
-    <!-- <section class="featured-categories py-16">
+    
+    <!-- Featured Categories Section -->
+    <section id="featured" class="featured-categories py-16 bg-gradient-to-b from-gray-50 to-white">
       <div class="mx-auto px-4">
-        <h2 class="text-3xl font-bold text-center mb-12">Featured Categories</h2>
+        <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">
+          <span class="relative">
+            Featured Categories
+            <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-1 bg-primary rounded-full"></span>
+          </span>
+        </h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div 
             v-for="category in mainCategories" 
             :key="category.name" 
-            class="category-card p-8 rounded-xl text-center transition-all duration-300 transform hover:scale-105 cursor-pointer shadow-lg"
-            :style="{ backgroundColor: category.color }"
+            class="category-card group relative overflow-hidden rounded-2xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
+            :style="{ background: `linear-gradient(135deg, ${category.gradientStart}, ${category.gradientEnd})` }"
             @click="applyCategoryFilter(category)"
           >
-            <h3 class="text-xl font-semibold text-white">{{ category.name }}</h3>
-            <p class="text-white/80 mt-2 text-sm">
-              
-            </p>
+            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-white/10"></div>
+            <div class="absolute -right-12 -bottom-12 w-32 h-32 rounded-full bg-white/10 group-hover:scale-150 transition-transform duration-700"></div>
+            <div class="relative p-8 h-full flex flex-col justify-between">
+              <h3 class="text-xl font-bold text-white text-center group-hover:transform group-hover:translate-y-0 transition-transform duration-500">
+                {{ category.name }}
+              </h3>
+            </div>
           </div>
         </div>
       </div>
-    </section> -->
-     <!-- Enhanced Featured Categories Section -->
-  <section id="featured" class="featured-categories py-16 bg-gradient-to-b from-gray-50 to-white">
-    <div class="mx-auto px-4">
-      <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">
-        <span class="relative">
-          Featured Categories
-          <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-1 bg-primary rounded-full"></span>
-        </span>
-      </h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-        <div 
-          v-for="category in mainCategories" 
-          :key="category.name" 
-          class="category-card group relative overflow-hidden rounded-2xl cursor-pointer transform transition-all duration-500 hover:scale-105 hover:shadow-2xl"
-          :style="{ background: `linear-gradient(135deg, ${category.gradientStart}, ${category.gradientEnd})` }"
-          @click="applyCategoryFilter(category)"
-        >
-          <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-white/10"></div>
-          <div class="absolute -right-12 -bottom-12 w-32 h-32 rounded-full bg-white/10 group-hover:scale-150 transition-transform duration-700"></div>
-          <div class="relative p-8 h-full flex flex-col justify-between">
-            <h3 class="text-xl font-bold text-white text-center group-hover:transform group-hover:translate-y-0 transition-transform duration-500">
-              {{ category.name }}
-            </h3>
-            <p class="text-white/80 mt-2 text-sm opacity-0 text-center group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
-              {{ category.subcategories.length }} items
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
     <!-- Best Sellers Section (New) -->
     <section id="popular" class="best-seller bg-white ">
       <div class=" mx-auto px-16">

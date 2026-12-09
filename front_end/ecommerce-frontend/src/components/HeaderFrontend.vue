@@ -118,21 +118,6 @@
 
 
 
-
-
-            <!-- Avatar Upload Menu -->
-            <div v-if="showAvatarMenu" class="avatar-upload-menu" @click.stop>
-              <input
-                type="file"
-                ref="avatarInput"
-                accept="image/*"
-                @change="handleAvatarUpload"
-                class="hidden"
-              />
-              <button @click="$refs.avatarInput.click()" class="menu-item">
-                Change Avatar
-              </button>
-            </div>
           </div>
         </template>
 
@@ -267,19 +252,6 @@ export default defineComponent({
       showAvatarMenu.value = !showAvatarMenu.value;
     };
 
-    const handleAvatarUpload = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      try {
-        await authStore.updateAvatar(file);
-        showAvatarMenu.value = false;
-        // Refresh the profile picture URL
-        profilePicUrl.value = `${authStore.user.profilePicUrl}?t=${Date.now()}`;
-      } catch (error) {
-        console.error('Avatar upload failed:', error);
-      }
-    };
 
     const categoryStore = useCategoryStore();
     const categories = computed(() => categoryStore.categories);
@@ -307,7 +279,6 @@ export default defineComponent({
       toggleNotifications,
       markAllAsRead,
       toggleAvatarMenu,
-      handleAvatarUpload,
       categories,
       resetFilters,
       guestAvatar,
