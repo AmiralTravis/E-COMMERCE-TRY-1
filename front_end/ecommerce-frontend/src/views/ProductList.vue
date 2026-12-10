@@ -96,17 +96,19 @@
             </span>
 
             <!-- Review Box (Shown on Hover) -->
-            <div
-              v-show="hoveredProductId === product.id"
-              class="review-box absolute left-full top-0 z-10 transition-opacity duration-300 ease-in-out opacity-100 border-2 border-red-500 bg-blue-100"
-            >
-              <ReviewBox
-                :avgRating="Number(product.avgRating)"
-                :totalReviews="product.reviewCount"
-                :ratingDistribution="product.ratingDistribution"
-                :productId="product.id"
-              />
-            </div>
+            <Transition name="review-pop">
+              <div
+                v-if="hoveredProductId === product.id"
+                class="review-box absolute left-full top-0 z-10"
+              >
+                <ReviewBox
+                  :avgRating="Number(product.avgRating)"
+                  :totalReviews="product.reviewCount"
+                  :ratingDistribution="product.ratingDistribution"
+                  :productId="product.id"
+                />
+              </div>
+            </Transition>f
           </div>
           <!-- Delivery Date -->
           <p class="delivery-date">
@@ -1049,6 +1051,18 @@ watch(currentPage, () => {
 .back-to-top:hover {
   background-color: #2563eb; /* Blue 600 */
   transform: translateY(-2px); /* Slight lift on hover */
+}
+
+/* Review box hover transition */
+.review-pop-enter-active,
+.review-pop-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.review-pop-enter-from,
+.review-pop-leave-to {
+  opacity: 0;
+  transform: translateX(-8px);
 }
 
 .review-box {
