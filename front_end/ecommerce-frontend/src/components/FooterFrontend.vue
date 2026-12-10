@@ -191,7 +191,7 @@ const categoryUrl = (id) =>
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: #cacaca;
+  color: #e1e1e1;
 }
 
 .groups {
@@ -206,8 +206,10 @@ const categoryUrl = (id) =>
   padding-bottom: 0.4rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #a5915a;
+  color: #bda35b;
   border-bottom: 1px solid var(--gold-soft);
+  font-family: 'Inter', sans-serif;
+
 }
 
 .group ul {

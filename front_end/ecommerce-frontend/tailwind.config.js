@@ -6,8 +6,15 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{vue,js,ts,jsx,tsx,html}"],
 
     theme: {
-      extend: {},
+      extend: {
+        colors: {
+          primary: '#3498db',
+          'primary-dark': '#2980b9'
+        }
+      },
     },
     plugins: [],
   };
   
+
+

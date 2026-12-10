@@ -424,17 +424,17 @@ watch(
   { deep: true }
 );
 
-    watch(
-    () => filterStore.filters,
-    () => {
-      productStore.fetchProducts({
-        search: filterStore.searchQuery,
-        filters: filterStore.filters,
-      });
-      updateURL(); // Update URL when filters change
-    },
-    { deep: true }
-  );
+  //   watch(
+  //   () => filterStore.filters,
+  //   () => {
+  //     productStore.fetchProducts({
+  //       search: filterStore.searchQuery,
+  //       filters: filterStore.filters,
+  //     });
+  //     updateURL(); // Update URL when filters change
+  //   },
+  //   { deep: true }
+  // );
     watch(
       () => props.searchQuery,
       async (newQuery, oldQuery) => {
@@ -659,11 +659,17 @@ watch(currentPage, () => {
     
 
     // Scroll event listeners
+    let previousScrollRestoration = 'auto';
+
     onMounted(() => {
+      previousScrollRestoration = history.scrollRestoration;
+      history.scrollRestoration = 'manual'; // stop the browser jumping around while products load
+      window.scrollTo(0, 0);
       window.addEventListener('scroll', handleScroll);
     });
 
     onUnmounted(() => {
+      history.scrollRestoration = previousScrollRestoration;
       window.removeEventListener('scroll', handleScroll);
     });
 
@@ -831,16 +837,7 @@ watch(currentPage, () => {
   padding: 10px;
   flex: 1;
 }
-/* .product-info {
-  padding: clamp(0.5rem, 1vw, 1rem);
-  padding: 10px;
 
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-} */
 
 .product-name {
   font-size: 18px;
@@ -849,26 +846,13 @@ watch(currentPage, () => {
   margin-bottom: 8px;
   margin-top: 8px;
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* .product-name { */
-  /* font-size: clamp(0.875rem, 1.5vw, 1.125rem); */
-  /* margin-bottom: 0.5rem; */
-  /* margin-top: 0.5rem; */
-  /* font-size: 18px;
-  color: #333;
-  text-decoration: none;
-  margin-bottom: 8px;
-  margin-top: 8px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis; */
-/* } */
+
 
 
 .product-name:hover {
