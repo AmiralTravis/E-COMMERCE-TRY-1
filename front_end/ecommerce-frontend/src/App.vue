@@ -2,8 +2,14 @@
  
  <template>
   <div id="app">
-    <HeaderFrontend v-if="showHeaderAndFooter" />
-    <SubHeader v-if="showHeaderAndFooter" />
+    <div
+      v-if="showHeaderAndFooter"
+      class="site-header"
+      :class="{ 'site-header--hidden': !isVisible }"
+    >
+      <HeaderFrontend />
+      <SubHeader />
+    </div>
     <div class="main-content">
       <!-- <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
@@ -21,13 +27,14 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, computed } from 'vue';
+import { defineComponent, onMounted, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from './stores/auth';
 import { useCartStore } from './stores/cart';
 import FooterFrontend from './components/FooterFrontend.vue';
 import HeaderFrontend from './components/HeaderFrontend.vue';
 import SubHeader from './components/SubHeader.vue';
+import { useScrollDirection } from './composables/useScrollDirection';
 import 'vue-advanced-cropper/dist/style.css';
 import SellerRegistration from './components/SellerRegistration.vue';
 
@@ -42,6 +49,13 @@ export default defineComponent({
     const authStore = useAuthStore();
     const cartStore = useCartStore();
     const route = useRoute();
+
+    const { isVisible } = useScrollDirection();
+
+    // always reveal the header after navigating
+    watch(() => route.fullPath, () => {
+      isVisible.value = true;
+    });
 
     const showHeaderAndFooter = computed(() => {
       // Add the routes where you don't want to show the header and footer
@@ -62,6 +76,7 @@ export default defineComponent({
 
     return {
       showHeaderAndFooter,
+      isVisible,
     };
   },
 });
@@ -86,6 +101,17 @@ html, body {
   max-width: 1600px;
   margin: 0 auto;
   width: 100%;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.site-header--hidden {
+  transform: translateY(-100%);
 }
 
 /* Transition styles for smooth page changes */

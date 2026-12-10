@@ -9,7 +9,7 @@
       <div class="search-wrapper">
         <SearchBar :categories="categories" />
       </div>
-      <router-link to="/products" class="products-link" @click.native="resetFilters">Products</router-link>
+      <router-link to="/products" class="products-link" @click="resetFilters">Products</router-link>
       <template v-if="isAuthenticated">
         <router-link 
           v-if="!isSeller && !isAdmin && !isSuperAdmin"

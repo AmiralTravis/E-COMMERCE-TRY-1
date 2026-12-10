@@ -1,8 +1,7 @@
 <!-- components/SubHeader.vue -->
 <template>
     <div 
-      class="bg-[#04221F]/90 text-gray-100 py-0 shadow-md duration-0"
-     
+      class="bg-[#06352f] text-gray-100 py-0 shadow-md duration-0"
     >
       <div class="max-w-7xl mx-auto">
         <!-- Main Categories -->
@@ -70,12 +69,10 @@
   </template>
   
   <script setup>
-  import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+  import { ref, nextTick } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
   
   const activeCategory = ref(null);
-  const showSubHeader = ref(true);
-  const lastScrollPosition = ref(0);
   const router = useRouter();
   const route = useRoute();
   
@@ -149,30 +146,6 @@
     }
   };
 
-  // Hide/show subheader on scroll
-  const handleScroll = () => {
-    const currentScrollPosition = window.scrollY;
-    
-    if (currentScrollPosition < 0) {
-      return;
-    }
-    
-    // Show/hide based on scroll direction
-    if (Math.abs(currentScrollPosition - lastScrollPosition.value) < 60) {
-      return;
-    }
-  
-    showSubHeader.value = currentScrollPosition < lastScrollPosition.value;
-    lastScrollPosition.value = currentScrollPosition;
-  };
-  
-  onMounted(() => {
-    window.addEventListener('scroll', handleScroll);
-  });
-  
-  onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll);
-  });
   </script>
   
   <style scoped>
