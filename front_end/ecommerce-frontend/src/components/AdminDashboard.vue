@@ -40,7 +40,7 @@
           </div>
 
         <div class="admin-list">
-          <h3>All Admins</h3>
+          <h3 class="pt-8 pb-4">All Admins</h3>
           <ul>
             <li v-for="admin in allAdmins" :key="admin.id" class="admin-item">
               {{ admin.username }} - {{ admin.email }}
