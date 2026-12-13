@@ -151,12 +151,6 @@ const routes = [
     meta: { requiresAuth: true }
   },
 
-  {
-    path: '/payment',
-    name: 'PaymentPage',
-    component: PaymentPage,
-    meta: { requiresAuth: true }
-  },
   
   {
     path: '/order-history',
@@ -175,7 +169,7 @@ const routes = [
     children: [
       { 
         path: '', 
-        redirect: 'address' 
+        redirect: 'checkout/address' 
       },
       { 
         path: 'address', 

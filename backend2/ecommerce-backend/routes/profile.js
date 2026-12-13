@@ -20,7 +20,7 @@ router.post('/upload', authenticateToken, async (req, res) => {
       console.log('Request body:', req.body); // Log body
   
       if (!req.files || !req.files.image) {
-        return res.status(400).json({ error: 'No image uploaded' });
+        return res.status(400).json({ error: 'No image uploaded1' });
       }
   
       const image = req.files.image;

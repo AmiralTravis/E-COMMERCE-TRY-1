@@ -200,10 +200,11 @@
             <!-- Status Circle -->
             <div 
               :class="[ 
-                'w-5 h-5 rounded-full border-2 transition-colors duration-200',
+                'w-5 h-5 rounded-full border-2 transition-colors duration-200 flex items-center justify-center',
                 getStatusPointClass(index)
               ]"
             >
+              <!-- Tick: stage is finished -->
               <svg
                 v-if="isStatusComplete(index)"
                 class="w-full h-full text-white p-0.5"
@@ -218,6 +219,12 @@
                   d="M5 13l4 4L19 7"
                 />
               </svg>
+
+              <!-- Pulsing dot: stage is in progress -->
+              <span
+                v-else-if="isStatusCurrent(index)"
+                class="block w-1.5 h-1.5 rounded-full bg-white"
+              ></span>
             </div>
 
             <!-- Status Label -->
@@ -458,10 +465,17 @@ const getStatusLabelClass = (index) => {
   return 'text-gray-500'
 }
 
+// Tick only for stages that are fully done
 const isStatusComplete = (index) => {
-  return index <= currentStatusIndex.value
+  if (index < currentStatusIndex.value) return true
+  // If the whole order is Completed, the last stage is done too
+  return index === currentStatusIndex.value && props.order.status === 'Completed'
 }
 
+// The stage currently in progress (no tick yet)
+const isStatusCurrent = (index) => {
+  return index === currentStatusIndex.value && props.order.status !== 'Completed'
+}
 // Date formatting
 const formatDateTime = (dateString) => {
   if (!dateString) return ''

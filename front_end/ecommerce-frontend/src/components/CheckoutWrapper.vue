@@ -5,7 +5,7 @@
       :saved-addresses="addresses"
       :selected-address="selectedAddress"
       @address-selected="handleAddressSelected"
-      @cancel="$router.push('/cart')"
+      @cancel="$router.push('/checkout/payment')"
       @refresh="loadAddresses"
       @update-address="handleUpdateAddress"
       @delete-address="handleDeleteAddress"

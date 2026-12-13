@@ -55,6 +55,13 @@ export default defineComponent({
     // always reveal the header after navigating
     watch(() => route.fullPath, () => {
       isVisible.value = true;
+
+      // Scroll to the top of the page
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: 'instant'
+      });
     });
 
     const showHeaderAndFooter = computed(() => {

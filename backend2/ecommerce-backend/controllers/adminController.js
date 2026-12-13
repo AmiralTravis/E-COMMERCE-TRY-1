@@ -830,7 +830,7 @@ exports.uploadMainImage = async (req, res) => {
     const file = req.file;
 
     // Validate file
-    if (!file) return res.status(400).json({ error: 'No image uploaded' });
+    if (!file) return res.status(400).json({ error: 'No image uploaded3' });
     if (!file.mimetype.startsWith('image/')) return res.status(400).json({ error: 'Invalid file type' });
     if (file.size > 5 * 1024 * 1024) return res.status(400).json({ error: 'File size exceeds 5MB' });
 

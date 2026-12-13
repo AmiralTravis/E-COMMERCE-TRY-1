@@ -431,7 +431,7 @@
             @click="$emit('cancel')"
             class="px-6 py-2 border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            Back to Cart
+            Back to Checkout
           </button>
           <button
             @click="confirmSelection"

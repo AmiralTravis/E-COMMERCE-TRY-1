@@ -774,7 +774,7 @@ exports.updateAvatar = async (req, res) => {
     const userId = req.user.id;
     
     if (!req.file) {
-      return res.status(400).json({ error: 'No image uploaded' });
+      return res.status(400).json({ error: 'No image uploaded2' });
     }
 
     const processed = await processImage(req.file.path, 'avatar');

@@ -9,14 +9,41 @@
 
       <div class="p-6">
         <!-- Cart Items -->
-        <div class="space-y-3 mb-6">
-          <div v-for="item in cartStore.items" :key="item.id" 
-               class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
-            <div class="flex items-center">
-              <span class="font-medium text-gray-800">{{ item.name }}</span>
-              <span class="ml-2 text-sm text-gray-500">× {{ item.quantity }}</span>
+        <div class="mb-6">
+          <!-- Column headers (hidden on mobile) -->
+          <div class="hidden sm:flex items-center gap-4 pb-2 border-b border-gray-200 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <span class="flex-1">Item</span>
+            <span class="w-16 text-center">Qty</span>
+            <span class="w-24 text-right">Price</span>
+          </div>
+
+          <div class="divide-y divide-gray-100">
+            <div v-for="item in cartStore.items" :key="item.id"
+                 class="flex items-start sm:items-center gap-3 sm:gap-4 py-4">
+
+              <!-- Name + unit price -->
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-gray-800 leading-snug break-words line-clamp-2"
+                   :title="item.name">
+                  {{ item.name }}
+                </p>
+                <p class="mt-0.5 text-sm text-gray-500">
+                  ${{ Number(item.price).toFixed(2) }} each
+                </p>
+              </div>
+
+              <!-- Quantity pill -->
+              <div class="shrink-0 sm:w-16 flex sm:justify-center">
+                <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-sm font-semibold tabular-nums">
+                  × {{ item.quantity }}
+                </span>
+              </div>
+
+              <!-- Line total -->
+              <div class="shrink-0 w-20 sm:w-24 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                ${{ (item.price * item.quantity).toFixed(2) }}
+              </div>
             </div>
-            <span class="font-semibold text-gray-900">${{ (item.price * item.quantity).toFixed(2) }}</span>
           </div>
         </div>
 
@@ -24,19 +51,20 @@
         <div class="space-y-2 mb-6 bg-gray-50 p-4 rounded-lg">
           <div class="flex justify-between text-gray-600">
             <span>Subtotal</span>
-            <span>${{ cartStore.totalPrice.toFixed(2) }}</span>
+            <span class="tabular-nums">${{ cartStore.totalPrice.toFixed(2) }}</span>
           </div>
           <div class="flex justify-between text-gray-600">
             <span>Shipping</span>
-            <span>${{ shipping.toFixed(2) }}</span>
+            <!-- <span>${{ shipping.toFixed(2) }}</span> -->
+            <span class="tabular-nums">${{ shipping.toFixed(2) }}</span>
           </div>
           <div class="flex justify-between text-gray-600">
             <span>Tax</span>
-            <span>${{ tax.toFixed(2) }}</span>
+            <span class="tabular-nums">${{ tax.toFixed(2) }}</span>
           </div>
           <div class="flex justify-between font-bold text-lg pt-2 border-t border-gray-200 mt-2">
             <span>Total</span>
-            <span class="text-blue-700">${{ total.toFixed(2) }}</span>
+            <span class="text-blue-700 tabular-nums">${{ total.toFixed(2) }}</span>
           </div>
         </div>
 
@@ -55,32 +83,32 @@
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-gray-600">
             <p v-if="selectedAddress.fullName" class="flex items-start">
-              <span class="text-gray-500 mr-2 w-20">Name:</span>
+              <span class="text-gray-500 mr-2 w-20 shrink-0">Name:</span>
               <span class="font-medium text-gray-800">{{ selectedAddress.fullName }}</span>
             </p>
             <p v-if="selectedAddress.email" class="flex items-start">
-              <span class="text-gray-500 mr-2 w-20">Email:</span>
+              <span class="text-gray-500 mr-2 w-20 shrink-0">Email:</span>
               <span class="font-medium text-gray-800">{{ selectedAddress.email }}</span>
             </p>
             <p v-if="selectedAddress.phoneNumber" class="flex items-start">
-              <span class="text-gray-500 mr-2 w-20">Phone:</span>
+              <span class="text-gray-500 mr-2 w-20 shrink-0">Phone:</span>
               <span class="font-medium text-gray-800">{{ selectedAddress.phoneNumber }}</span>
             </p>
             <p v-if="selectedAddress.addressLine1" class="flex items-start col-span-full">
-              <span class="text-gray-500 mr-2 w-20">Address:</span>
+              <span class="text-gray-500 mr-2 w-20 shrink-0">Address:</span>
               <span class="font-medium text-gray-800">
                 {{ selectedAddress.addressLine1 }}
                 {{ selectedAddress.addressLine2 ? ', ' + selectedAddress.addressLine2 : '' }}
               </span>
             </p>
             <p v-if="selectedAddress.city || selectedAddress.state || selectedAddress.postalCode" class="flex items-start col-span-full">
-              <span class="text-gray-500 mr-2 w-20"></span>
+              <span class="text-gray-500 mr-2 w-20 shrink-0"></span>
               <span class="font-medium text-gray-800">
                 {{ selectedAddress.city }}, {{ selectedAddress.state }} {{ selectedAddress.postalCode }}
               </span>
             </p>
             <p v-if="selectedAddress.country" class="flex items-start">
-              <span class="text-gray-500 mr-2 w-20">Country:</span>
+              <span class="text-gray-500 mr-2 w-20 shrink-0">Country:</span>
               <span class="font-medium text-gray-800">{{ selectedAddress.country }}</span>
             </p>
           </div>
@@ -254,3 +282,11 @@ onMounted(async () => {
   document.body.appendChild(paypalScript);
 });
 </script>
+
+
+<style>
+#paypal-button-container {
+  position: relative;
+  z-index: 1;
+}
+</style>
