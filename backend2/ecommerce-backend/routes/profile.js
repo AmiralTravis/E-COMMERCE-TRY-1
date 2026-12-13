@@ -25,8 +25,10 @@ router.post('/upload', authenticateToken, async (req, res) => {
   
       const image = req.files.image;
       const userId = req.user.id;
-      const fileName = `avatar-${userId}-${Date.now()}${path.extname(image.name)}`;
-      const filePath = path.join(__dirname, '../public/profile-pics', fileName);
+      const fileName = `avatar-${userId}-${Date.now()}.jpg`;
+      const dir = path.join(__dirname, '../public/profile-pics');
+      fs.mkdirSync(dir, { recursive: true });
+      const filePath = path.join(dir, fileName);
   
       // Process image
       await sharp(image.data)
@@ -36,7 +38,7 @@ router.post('/upload', authenticateToken, async (req, res) => {
   
       // Update user
       const user = await User.findByPk(userId);
-      const profilePicUrl = `/profile-pics/${fileName}`;
+      const profilePicUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/profile-pics/${fileName}`;
     // const profilePicUrl = `${process.env.BASE_URL || 'http://localhost:5000'}/profile-pics/${fileName}`;
 
       user.profilePicUrl = profilePicUrl;

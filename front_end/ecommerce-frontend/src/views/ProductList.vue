@@ -108,7 +108,7 @@
                   :productId="product.id"
                 />
               </div>
-            </Transition>f
+            </Transition>
           </div>
           <!-- Delivery Date -->
           <p class="delivery-date">

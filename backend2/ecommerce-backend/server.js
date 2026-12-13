@@ -7,6 +7,7 @@ require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
+const fileUpload = require('express-fileupload');
 const rateLimit = require('express-rate-limit');
 const compression = require('compression');
 
@@ -48,9 +49,14 @@ app.use(compression());
 app.use(cookieParser(process.env.COOKIE_SECRET));
 app.use(cors(corsOptions));
 
-// Configure express to handle multipart form data BEFORE JSON
 app.use(express.urlencoded({ extended: true })); // For form data
 app.use(express.json()); // For JSON data
+
+// Parses multipart/form-data (populates req.files) - must come before the routes
+app.use(fileUpload({
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB, matches the frontend check
+  abortOnLimit: true
+}));
 
 // Serve static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

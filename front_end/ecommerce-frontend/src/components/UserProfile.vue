@@ -753,9 +753,7 @@ export default defineComponent({
         const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
         formData.append('image', file);
 
-        const response = await api.post('/profile/upload', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const response = await api.post('/profile/upload', formData);
 
         profilePicUrl.value = `${response.data.profilePicUrl}?t=${Date.now()}`;
         await authStore.fetchUserData();
