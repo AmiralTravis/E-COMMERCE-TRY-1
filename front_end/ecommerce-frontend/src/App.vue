@@ -66,7 +66,8 @@ export default defineComponent({
 
     const showHeaderAndFooter = computed(() => {
       // Add the routes where you don't want to show the header and footer
-      const excludedRoutes = ['Login', 'SignUp', 'ResetPassword', 'ForgotPassword', 'SellerRegistration'];
+      const excludedRoutes = ['Login', 'SignUp', 'ResetPassword', 'ForgotPassword',
+       'SellerRegistration', 'SellerPending'];
       return !excludedRoutes.includes(route.name);
     });
 

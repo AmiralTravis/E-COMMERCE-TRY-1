@@ -12,7 +12,7 @@
       <router-link to="/products" class="products-link" @click="resetFilters">Products</router-link>
       <template v-if="isAuthenticated">
         <router-link 
-          v-if="!isSeller && !isAdmin && !isSuperAdmin"
+          v-if="!isSeller && !isPendingSeller && !isAdmin && !isSuperAdmin"
           to="/seller-registration"
           class="seller-link"
         >
@@ -226,6 +226,7 @@ export default defineComponent({
     const isAdmin = computed(() => authStore.isAdmin);
     const isSuperAdmin = computed(() => authStore.isSuperAdmin);
     const isSeller = computed(() => authStore.isSeller); // Add this computed property
+    const isPendingSeller = computed(() => authStore.isPendingSeller); // Add this computed property
 
     const cartItemCount = computed(() => cartStore.itemCount);
 
@@ -267,6 +268,7 @@ export default defineComponent({
       isAdmin,
       isSuperAdmin,
       isSeller,
+      isPendingSeller,
       cartItemCount,
       handleLogout,
       userInitials,

@@ -84,14 +84,87 @@ If you didn't request this, please ignore this email.
   }
 }
 
+// ---------- Seller request emails ----------
+
+const SITE_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || process.env.GMAIL_USER;
+
+// Stops names containing < > & from breaking the HTML
+const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+const wrapHtml = (title, bodyHtml) => `
+  <div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#1c1917;">
+    <div style="background:#064e3b;color:#ffffff;padding:20px 24px;border-radius:8px 8px 0 0;">
+      <div style="font-size:20px;font-weight:bold;">GlobaAgora</div>
+    </div>
+    <div style="border:1px solid #e7e5e4;border-top:none;padding:24px;border-radius:0 0 8px 8px;line-height:1.6;">
+      <h2 style="margin:0 0 12px;color:#064e3b;">${title}</h2>
+      ${bodyHtml}
+    </div>
+  </div>`;
+
+// Send seller approval email
+async function sendSellerApprovedEmail(user, businessName) {
+  const subject = 'Your GlobaAgora seller request was approved';
+  const text = `
+Hello ${user.username},
+
+Good news! Your request to sell${businessName ? ` as ${businessName}` : ''} on GlobaAgora has been approved.
+
+Your account is now a seller account. Log in to get started: ${SITE_URL}
+
+Welcome aboard, and thank you for choosing GlobaAgora.
+`;
+  const html = wrapHtml('Your seller request was approved', `
+    <p>Hi ${esc(user.username)},</p>
+    <p>Good news! Your request to sell${businessName ? ` as <strong>${esc(businessName)}</strong>` : ''} on GlobaAgora has been approved.</p>
+    <p>Your account is now a seller account. Log in to get started.</p>
+    <p style="margin:24px 0;">
+      <a href="${SITE_URL}" style="background:#064e3b;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Go to GlobaAgora</a>
+    </p>
+    <p style="color:#78716c;font-size:13px;">Welcome aboard, and thank you for choosing GlobaAgora.</p>`);
+
+  await sendEmail(user.email, subject, text, html);
+
+  // console.log("sent email with following content: " + text);
+}
+
+// Send seller rejection email (generic reason)
+async function sendSellerRejectedEmail(user, businessName) {
+  const subject = 'Update on your GlobaAgora seller request';
+  const text = `
+Hello ${user.username},
+
+Thank you for your interest in selling${businessName ? ` as ${businessName}` : ''} on GlobaAgora.
+
+After reviewing your request, we're unable to approve it at this time. This can happen when the submitted business details could not be verified or do not currently meet our seller requirements.
+
+Your account remains active as a regular account, and you can keep shopping as usual.
+
+If you believe this was a mistake, contact us at ${SUPPORT_EMAIL}.
+`;
+  const html = wrapHtml('Update on your seller request', `
+    <p>Hi ${esc(user.username)},</p>
+    <p>Thank you for your interest in selling${businessName ? ` as <strong>${esc(businessName)}</strong>` : ''} on GlobaAgora.</p>
+    <p>After reviewing your request, we're unable to approve it at this time. This can happen when the submitted business details could not be verified or do not currently meet our seller requirements.</p>
+    <p>Your account remains active as a regular account, and you can keep shopping as usual.</p>
+    <p>If you believe this was a mistake, contact us at <a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>.</p>`);
+
+  await sendEmail(user.email, subject, text, html);
+}
+
 // Generic email sending function
-async function sendEmail(to, subject, text) {
+async function sendEmail(to, subject, text, html) {
   try {
     const info = await transporter.sendMail({
       from: process.env.GMAIL_USER,
       to: to,
       subject: subject,
-      text: text
+      text: text,
+      ...(html && { html })
     });
     console.log('Email sent: %s', info.messageId);
   } catch (error) {
@@ -104,5 +177,7 @@ module.exports = {
   sendEmail,
   sendOrderConfirmationEmail,
   sendDeliveryNotificationEmail,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendSellerApprovedEmail,
+  sendSellerRejectedEmail
 };

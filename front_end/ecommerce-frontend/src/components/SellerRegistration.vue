@@ -194,7 +194,7 @@ const submitSellerForm = async () => {
 
     await authStore.registerSeller(sellerData);
     successMessage.value = 'Seller registration submitted for approval!';
-    router.push('/');
+    router.replace('/seller-pending');
   } catch (error) {
     errorMessage.value = error.response?.data?.error || 'Error registering as seller. Please try again.';
   } finally {

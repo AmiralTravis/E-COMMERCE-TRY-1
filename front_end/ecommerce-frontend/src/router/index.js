@@ -12,6 +12,7 @@ import CartFrontend from '../views/CartFrontend.vue';
 import SignUp from '../components/SignUp.vue';
 import Login from '../components/LogIn.vue';
 import SellerRegistration from '@/components/SellerRegistration.vue';
+import SellerPending from '@/views/SellerPending.vue';
 
 import OrderSuccess from '../views/OrderSuccess.vue';
 import PaymentPage from '@/components/PaymentPage.vue';
@@ -68,6 +69,12 @@ const routes = [
     path: '/seller-registration',
     name: 'SellerRegistration',
     component: SellerRegistration
+  },
+
+  {
+    path: '/seller-pending',
+    name: 'SellerPending',
+    component: SellerPending
   },
 
   {

@@ -8,7 +8,7 @@ const { Sequelize, DataTypes, Op } = db.Sequelize; // Sequelize operators for co
 require('dotenv').config(); // Ensure environment variables are loaded
 const { generateAvatar } = require('../utils/avatarGenerator');
 const crypto = require('crypto');
-const { sendPasswordResetEmail } = require('../utils/emailService');
+const { sendPasswordResetEmail, sendSellerApprovedEmail, sendSellerRejectedEmail } = require('../utils/emailService');
 
 const { Image } = require('../models');
 const { processImage } = require('../utils/imageProcessor');
@@ -63,7 +63,17 @@ exports.approveSeller = async (req, res) => {
       return res.status(404).json({ error: 'Pending seller not found' });
     }
     await user.update({ role: 'seller', sellerApproved: true });
-    res.json({ message: 'Seller approved successfully' });
+
+    // Email failure must not undo or fail the approval
+    let emailSent = true;
+    try {
+      await sendSellerApprovedEmail(user, user.businessName);
+    } catch (mailErr) {
+      emailSent = false;
+      console.error('Seller approval email failed:', mailErr);
+    }
+
+    res.json({ message: 'Seller approved successfully', emailSent });
   } catch (err) {
     console.error('Error approving seller:', err);
     res.status(500).json({ error: 'Failed to approve seller' });
@@ -78,8 +88,20 @@ exports.rejectSeller = async (req, res) => {
     if (!user || user.role !== 'pending_seller') {
       return res.status(404).json({ error: 'Pending seller not found' });
     }
+    // Grab this BEFORE the update wipes it
+    const businessName = user.businessName;
+
     await user.update({ role: 'user', sellerApproved: false, businessName: null, taxId: null });
-    res.json({ message: 'Seller rejected successfully' });
+
+    let emailSent = true;
+    try {
+      await sendSellerRejectedEmail(user, businessName);
+    } catch (mailErr) {
+      emailSent = false;
+      console.error('Seller rejection email failed:', mailErr);
+    }
+
+    res.json({ message: 'Seller rejected successfully', emailSent });
   } catch (err) {
     console.error('Error rejecting seller:', err);
     res.status(500).json({ error: 'Failed to reject seller' });

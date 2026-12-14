@@ -20,6 +20,7 @@ export const useAuthStore = defineStore('auth', {
     isAdmin: (state) => state.user && (state.user.role === 'admin' || state.user.role === 'superadmin'),
     isSuperAdmin: (state) => state.user?.role === 'superadmin',
     isSeller: (state) => state.user?.role === 'seller',
+    isPendingSeller: (state) => state.user?.role === 'pending_seller',
 
   },
 

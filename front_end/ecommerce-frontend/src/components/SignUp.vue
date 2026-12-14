@@ -112,7 +112,7 @@
           <p class="mt-2">
     Want to sell on our platform? 
     <router-link 
-      to="/seller/register" 
+      to="/seller-registration" 
       class="text-emerald-900 hover:text-emerald-800 underline font-medium"
     >
       Register as a Seller
