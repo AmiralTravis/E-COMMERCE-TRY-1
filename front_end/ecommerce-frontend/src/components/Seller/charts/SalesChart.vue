@@ -19,7 +19,8 @@
         </svg>
         <p class="text-gray-500 mt-2">No data available for selected period</p>
       </div>
-      <div v-else class="chart-container" ref="chartContainer"></div>
+      <!-- <div v-else class="chart-container" ref="chartContainer"></div> -->
+       <div class="chart-container" ref="chartContainer"></div>
     </div>
   </template>
 
@@ -58,8 +59,16 @@
   const chartContainer = ref(null);
   let chart = null;
   let resizeObserver = null;
+  const clipId = `clip-${Math.random().toString(36).slice(2)}`;
   
   
+  const pad = (n) => String(n).padStart(2, '0');
+  const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseLocalDate = (str) => {
+    const [y, m, d] = String(str).split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+
   const generateDateRange = (startDate, endDate) => {
     const dates = [];
     let currentDate = new Date(startDate);
@@ -101,8 +110,8 @@
       .attr('transform', `translate(${margin.left},${margin.top})`);
   
     // Generate full date range
-    const startDate = new Date(props.startDate);
-    const endDate = new Date(props.endDate);
+    const startDate = parseLocalDate(props.startDate);
+    const endDate = parseLocalDate(props.endDate);
     const fullDateRange = generateDateRange(startDate, endDate);
     
     // Format the data and make sure dates are actual Date objects
@@ -113,10 +122,10 @@
       //   return saleDate.toDateString() === date.toDateString();
       // });
       // Use ISO date comparison to avoid timezone issues
-  const targetDate = date.toISOString().split('T')[0];
+  const targetDate = dayKey(date);
   const salesOnDate = props.chartData.filter(d => {
     const saleDate = new Date(d.date);
-    return saleDate.toISOString().split('T')[0] === targetDate;
+    return dayKey(saleDate) === targetDate;
   });
 
       // Sum the amounts for this date
@@ -152,7 +161,7 @@
     console.log("Y Max:", yMax); // Add this line
   
     const y = d3.scaleLinear()
-      .domain([0, yMax * 1.15]) // Add 15% padding to the top
+      .domain([0, (yMax || 1) * 1.15]) // Add 15% padding to the top
       .range([height, 0]);
     
     
@@ -224,7 +233,7 @@
     
     // Create a clip path for the animation
     svg.append('clipPath')
-      .attr('id', 'clip-path')
+      .attr('id', clipId)
       .append('rect')
       .attr('width', width)
       .attr('height', height);
@@ -232,21 +241,21 @@
     // Add the area with animation
     const areaPath = svg.append('path')
       .datum(formattedData)
-      .attr('clip-path', 'url(#clip-path)')
+      .attr('clip-path', `url(#${clipId})`)
       .attr('fill', 'rgba(59, 130, 246, 0.2)')
       .attr('d', area);
     
     // Add the line with animation
     const linePath = svg.append('path')
       .datum(formattedData)
-      .attr('clip-path', 'url(#clip-path)')
+      .attr('clip-path', `url(#${clipId})`)
       .attr('fill', 'none')
       .attr('stroke', '#3B82F6')
       .attr('stroke-width', 2)
       .attr('d', line);
     
     // Create the rising animation clip rect
-    const clipRect = svg.select('#clip-path rect')
+    const clipRect = svg.select(`#${clipId} rect`)
       .attr('height', 0)
       .attr('width', width)
       .attr('y', height);

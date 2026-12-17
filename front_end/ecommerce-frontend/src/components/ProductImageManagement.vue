@@ -1,4 +1,4 @@
-<!-- /components/ProductImageManagamenet.vue -->
+<!-- /components/ProductImageManagement.vue -->
 
 <template>
   <section class="panel mt-6 main-panel">
@@ -395,7 +395,7 @@ const handleFileUpload = async (event) => {
     console.error('Upload error:', error);
     const errorMessage = error.response?.data?.error || 
                         error.response?.data?.details || 
-                        'Failed to upload thumbnails, kindly make sure that the file is jpeg, png, or webp format';
+                        'Failed to upload thumbnails, kindly make sure that the file is jpg, jpeg, png, or webp format';
     toast.error(error.response?.data?.details || errorMessage);
     uploadProgress.value = 0; //Reset progress on error
 

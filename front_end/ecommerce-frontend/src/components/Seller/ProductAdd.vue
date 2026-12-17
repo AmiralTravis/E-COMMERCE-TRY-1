@@ -1,4 +1,4 @@
-<!-- /components/Admin/ProductAdd.vue -->
+<!-- /components/Seller/ProductAdd.vue -->
 
 <template>
     <div class="product-add-container">
@@ -287,7 +287,8 @@
   import { useRouter } from 'vue-router';
   import { toast } from 'vue3-toastify';
   import api from '@/services/api';
-  import ProductImageManagement from '@/components/ProductImageManagement.vue';
+  // import ProductImageManagement from '@/components/Seller/ProductImageManagement.vue';
+  import ProductImageManagement from '@/components/Seller/ProductImageManagement.vue';
   
   const router = useRouter();
   
@@ -375,33 +376,7 @@
     }
   };
   
-  // const addProduct = async () => {
-  //   try {
-  //     const payload = {
-  //       name: product.value.name,
-  //       description: product.value.description,
-  //       price: product.value.price,
-  //       discountPercentage: product.value.discountPercentage,
-  //       costPrice: product.value.costPrice,
-  //       stock: product.value.stock,
-  //       images: product.value.images.filter(img => img?.id).map((img, index) => ({
-  //         id: img.id,
-  //         order: index
-  //       })),
-  //       categoryIds: [
-  //         ...selectedCategories.value.map(c => c.id),
-  //         ...selectedSubcategories.value.map(c => c.id)
-  //       ]
-  //     };
-  
-  //     const response = await api.post('/admin/products', payload);
-  //     toast.success('Product added successfully');
-  //     router.push('/admin/manage-products');
-  //   } catch (error) {
-  //     console.error('Add product error:', error);
-  //     toast.error(error.response?.data?.error || 'Failed to add product');
-  //   }
-  // };
+
   const addProduct = async () => {
     try {
       // Step 1: Create the product
@@ -431,14 +406,14 @@
         });
   
         await api.post(
-          `/admin/products/${newProductId}/thumbnails`,
+          `/seller/products/${newProductId}/thumbnails`,
           formData,
           { headers: { 'Content-Type': 'multipart/form-data' } }
         );
       }
   
       toast.success('Product added successfully');
-      router.push('/admin/manage-products');
+      router.push('/seller/manage-products');
     } catch (error) {
       console.error('Add product error:', error);
       toast.error(error.response?.data?.error || 'Failed to add product');
@@ -446,7 +421,7 @@
   };
   
   const cancelAdd = () => {
-    router.push('/admin/manage-products');
+    router.push('/seller/manage-products');
   };
   
   const isCategorySelected = (category) => {

@@ -288,7 +288,7 @@
   import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
   import { toast } from 'vue3-toastify';
   import api from '@/services/api';
-  import ProductImageManagement from './ProductImageManagamenet.vue';
+  import ProductImageManagement from './ProductImageManagement.vue';
   
   const route = useRoute();
   const router = useRouter();
