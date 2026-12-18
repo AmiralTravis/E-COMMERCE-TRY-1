@@ -4,7 +4,8 @@ const db = require('../config/db');
 const { Product, Order, Category, User, OrderItems, VerifiedPurchase, Image, ProductCategory } = require('../models');
 const { Op } = require('sequelize');
 const WebSocket = require('ws');
-const { sendEmail, sendOrderConfirmationEmail, sendDeliveryNotificationEmail } = require('../utils/emailService');
+const { sendEmail, sendOrderConfirmationEmail, sendDeliveryNotificationEmail,
+   sendAdminWelcomeEmail, sendAdminPromotedEmail } = require('../utils/emailService');
 const argon2 = require('argon2');
 const jwt = require('jsonwebtoken');
 const moment = require('moment');
@@ -497,11 +498,7 @@ exports.createAdminAccount = async (req, res) => {
     });
 
     // Send welcome email to the new admin
-    await sendEmail(
-      newAdmin.email,
-      'Welcome to the Admin Team',
-      `Hello ${newAdmin.username},\n\nYour admin account has been successfully created. Welcome to the team!`
-    );
+    await sendAdminWelcomeEmail(newAdmin);
     console.log("email sent..");
 
     // Respond with admin info and access token
@@ -550,18 +547,7 @@ exports.promoteToAdmin = async (req, res) => {
     await user.save();
 
     // Send notification email
-    await sendEmail(
-      user.email,
-      'You Have Been Promoted to Admin',
-      `Hello ${user.username},
-
-You have been promoted to admin status on our e-commerce platform. You can now access the admin dashboard and manage the platform.
-
-Your existing login credentials will continue to work, but you'll now have access to additional administrative features.
-
-Best regards,
-The Admin Team`
-    );
+    await sendAdminPromotedEmail(user);
 
     res.json({
       message: 'User successfully promoted to admin',

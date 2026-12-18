@@ -156,6 +156,57 @@ If you believe this was a mistake, contact us at ${SUPPORT_EMAIL}.
   await sendEmail(user.email, subject, text, html);
 }
 
+// Send admin welcome email (new admin account created)
+async function sendAdminWelcomeEmail(user) {
+  const subject = 'Welcome to the GlobaAgora Admin Team';
+  const text = `
+Hello ${user.username},
+
+Your admin account on GlobaAgora has been successfully created. Welcome to the team!
+
+To get your admin privileges, please sign out and sign in again. Log in here: ${SITE_URL}
+
+Thank you for being part of GlobaAgora.
+`;
+  const html = wrapHtml('Welcome to the admin team', `
+    <p>Hi ${esc(user.username)},</p>
+    <p>Your admin account on GlobaAgora has been successfully created. Welcome to the team!</p>
+    <p>To get your admin privileges, please <strong>sign out and sign in again</strong>.</p>
+    <p style="margin:24px 0;">
+      <a href="${SITE_URL}" style="background:#064e3b;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Go to GlobaAgora</a>
+    </p>
+    <p style="color:#78716c;font-size:13px;">Thank you for being part of GlobaAgora.</p>`);
+
+  await sendEmail(user.email, subject, text, html);
+}
+
+// Send admin promotion email (existing user promoted to admin)
+async function sendAdminPromotedEmail(user) {
+  const subject = 'You have been promoted to admin on GlobaAgora';
+  const text = `
+Hello ${user.username},
+
+Good news! Your account on GlobaAgora has been promoted to an admin account.
+
+To get your admin privileges, please sign out and sign in again. Log in here: ${SITE_URL}
+
+Your existing login credentials will continue to work, and you'll now have access to the admin dashboard and additional administrative features.
+
+Welcome aboard, and thank you for being part of GlobaAgora.
+`;
+  const html = wrapHtml('You have been promoted to admin', `
+    <p>Hi ${esc(user.username)},</p>
+    <p>Good news! Your account on GlobaAgora has been promoted to an admin account.</p>
+    <p>To get your admin privileges, please <strong>sign out and sign in again</strong>.</p>
+    <p>Your existing login credentials will continue to work, and you'll now have access to the admin dashboard and additional administrative features.</p>
+    <p style="margin:24px 0;">
+      <a href="${SITE_URL}" style="background:#064e3b;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Go to GlobaAgora</a>
+    </p>
+    <p style="color:#78716c;font-size:13px;">Welcome aboard, and thank you for being part of GlobaAgora.</p>`);
+
+  await sendEmail(user.email, subject, text, html);
+}
+
 // Generic email sending function
 async function sendEmail(to, subject, text, html) {
   try {
@@ -179,5 +230,7 @@ module.exports = {
   sendDeliveryNotificationEmail,
   sendPasswordResetEmail,
   sendSellerApprovedEmail,
-  sendSellerRejectedEmail
+  sendSellerRejectedEmail,
+  sendAdminWelcomeEmail,
+  sendAdminPromotedEmail
 };
