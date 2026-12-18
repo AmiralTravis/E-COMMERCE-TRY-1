@@ -251,6 +251,17 @@
         <!-- User's Review (Always at the top, hidden when editing) -->
         <div v-if="reviewStore.userReview && !isEditing" class="border-b pb-6">
           <div class="flex items-center gap-4">
+            <div class="flex-shrink-0">
+              <img
+                v-if="getProfilePic(reviewStore.userReview)"
+                :src="getProfilePic(reviewStore.userReview)"
+                :alt="reviewStore.userReview.User?.username || 'You'"
+                class="w-10 h-10 rounded-full object-cover"
+              />
+              <div v-else class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                <span class="text-gray-600 font-semibold text-sm">{{ getInitial(reviewStore.userReview) }}</span>
+              </div>
+            </div>
             <div class="text-yellow-400 text-xl">
               {{ "★".repeat(reviewStore.userReview.rating) }}{{ "☆".repeat(5 - reviewStore.userReview.rating) }}
             </div>
@@ -278,6 +289,17 @@
         <!-- Other Reviews -->
         <div v-for="review in filteredReviews.filter(r => r.id !== reviewStore.userReview?.id)" :key="review.id" class="border-b pb-6">
           <div class="flex items-center gap-4">
+            <div class="flex-shrink-0">
+              <img
+                v-if="getProfilePic(review)"
+                :src="getProfilePic(review)"
+                :alt="review.User?.username || 'Anonymous'"
+                class="w-10 h-10 rounded-full object-cover"
+              />
+              <div v-else class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                <span class="text-gray-600 font-semibold text-sm">{{ getInitial(review) }}</span>
+              </div>
+            </div>
             <div class="text-yellow-400 text-xl">
               {{ "★".repeat(review.rating) }}{{ "☆".repeat(5 - review.rating) }}
             </div>
@@ -317,12 +339,14 @@ export default {
     const zoomPosition = ref({ x: 0, y: 0 });
     const mainImage = ref(null);
 
-    const productImages = computed(() => [
-      product.value?.imageUrl,
-      '/api/placeholder/400/400',
-      '/api/placeholder/400/400',
-      '/api/placeholder/400/400'
-    ]);
+    const productImages = computed(() => {
+      const extra = (product.value?.images || product.value?.productImages || [])
+        .map(img => (typeof img === 'string' ? img : img?.url || img?.imageUrl))
+        .filter(Boolean);
+
+      // main image first, then the rest, with duplicates removed
+      return [...new Set([product.value?.imageUrl, ...extra].filter(Boolean))];
+    });
 
     const specifications = computed(() => [
       { label: 'Brand', value: product.value?.brand || 'Generic' },
@@ -332,6 +356,24 @@ export default {
     ]);
 
     const reviews = computed(() => reviewStore.reviews);
+
+    // re-fetch product and take reviews (with avatars) from it
+    const refreshReviews = async () => {
+      product.value = await productStore.fetchProduct(route.params.id);
+      reviewStore.reviews = product.value?.Reviews || [];
+    };
+
+    const getProfilePic = (review) => {
+      const direct = review?.User?.profilePicUrl || review?.profilePicUrl;
+      if (direct) return direct;
+
+      // fall back to the reviews that came with the product response
+      const match = (product.value?.Reviews || []).find(r => r.id === review?.id);
+      return match?.User?.profilePicUrl || null;
+    };
+
+    const getInitial = (review) =>
+      (review?.User?.username || review?.username || 'A').charAt(0).toUpperCase();
     const totalReviews = computed(() => reviews.value.length);
 
     const averageRating = computed(() => {
@@ -403,7 +445,7 @@ export default {
       try {
         await reviewStore.addReview(route.params.id, newReview.value);
         newReview.value = { rating: 5, comment: '' };
-        await reviewStore.fetchReviews(route.params.id);
+        await refreshReviews();
         await reviewStore.getUserReview(route.params.id);
       } catch (error) {
         console.error('Failed to submit review:', error);
@@ -419,7 +461,7 @@ export default {
       try {
         await reviewStore.updateReview(editingReview.value.id, editingReview.value);
         isEditing.value = false;
-        await reviewStore.fetchReviews(route.params.id);
+        await refreshReviews();
         await reviewStore.getUserReview(route.params.id);
       } catch (error) {
         console.error('Failed to update review:', error);
@@ -436,7 +478,7 @@ export default {
       try {
         await reviewStore.deleteReview(reviewId);
         isEditing.value = false;
-        await reviewStore.fetchReviews(route.params.id);
+        await refreshReviews();
         await reviewStore.getUserReview(route.params.id);
       } catch (error) {
         console.error('Failed to delete review:', error);
@@ -467,7 +509,7 @@ export default {
     onMounted(async () => {
       const productId = route.params.id;
       product.value = await productStore.fetchProduct(productId);
-      await reviewStore.fetchReviews(productId);
+      reviewStore.reviews = product.value?.Reviews || [];
       await reviewStore.checkReviewEligibility(productId);
       await reviewStore.getUserReview(productId);
     });
@@ -483,6 +525,8 @@ export default {
       zoomStyle,
       mainImage,
       handleZoom,
+      getProfilePic,
+      getInitial,
       addToCart,
       reviews,
       totalReviews,

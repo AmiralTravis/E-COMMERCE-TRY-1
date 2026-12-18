@@ -4,8 +4,7 @@ const db = require('../config/db');
 const { Product, User, Category,ProductCategory, Review, sequelize, Image  } = require('../models'); // Adjust according to your project structure
 const { Op } = require('sequelize');
 const { processImage } = require('../utils/imageProcessor');
-// const { calculateRatingDistribution, calculateDiscountedPrice, getDiscountCategory } = require('../utils/productUtils');
-// const sequelize = db.sequelize; 
+
 
 // Utility functions for discount calculations
 const getDiscountCategory = (discountPercentage) => {
@@ -78,70 +77,6 @@ exports.getAllProducts = async (req, res) => {
 
 exports.getProductById = async (req, res) => {
   const { id } = req.params;
-  console.log(`Fetching product with ID: ${id}`);
-
-  if (isNaN(id)) {
-    return res.status(400).json({ error: 'Invalid product ID' });
-  }
-
-  try {
-    const product = await Product.findByPk(id, {
-      include: [
-        {
-          model: Review,
-          attributes: ['id', 'rating', 'comment', 'createdAt'],
-          include: [
-            {
-              model: User,
-              attributes: ['username'],
-            },
-          ],
-        },
-        {
-          model: Image,
-          as: 'images',
-          attributes: ['id', 'original', 'large', 'medium', 'small', 'thumbnail']
-        }
-      ],
-    });
-
-    if (!product) {
-      console.log(`Product with id ${id} not found`);
-      return res.status(404).json({ error: 'Product not found' });
-    }
-
-    // Calculate rating distribution
-    const ratingDistribution = await calculateRatingDistribution(id);
-
-    // Convert to JSON and add additional fields
-    const productData = product.toJSON();
-
-    const productWithDetails = {
-      ...productData,
-      discountedPrice: calculateDiscountedPrice(productData.price, productData.discountPercentage),
-      discountCategory: getDiscountCategory(productData.discountPercentage),
-      ratingDistribution,
-      images: productData.images.map(image => ({
-        ...image,
-        original: `${process.env.BASE_URL}/${image.original}`,
-        large: `${process.env.BASE_URL}/${image.large}`,
-        medium: `${process.env.BASE_URL}/${image.medium}`,
-        small: `${process.env.BASE_URL}/${image.small}`,
-        thumbnail: `${process.env.BASE_URL}/${image.thumbnail}`
-      }))
-    };
-
-    console.log(`Found product: ${JSON.stringify(productWithDetails)}`);
-    res.json(productWithDetails);
-  } catch (err) {
-    console.error(`Error fetching product with id ${id}:`, err);
-    res.status(500).json({ error: 'Failed to fetch product', details: err.message });
-  }
-};
-
-
-exports.getProductById = async (req, res) => {
-  const { id } = req.params;
   console.log(`ID from params: ${id}`);
 
   if (isNaN(id)) {
@@ -157,11 +92,17 @@ exports.getProductById = async (req, res) => {
           include: [
             {
               model: User,
-              attributes: ['username'],
+              attributes: ['username', 'profilePicUrl'],
             },
           ],
         },
+        {
+          model: Image,
+          as: 'productImages',
+          attributes: ['id', 'url', 'thumbnail', 'order'],
+        },
       ],
+      order: [[{ model: Image, as: 'productImages' }, 'order', 'ASC']],
     });
 
     if (!product) {
@@ -172,8 +113,21 @@ exports.getProductById = async (req, res) => {
     const ratingDistribution = await calculateRatingDistribution(id);
     const productData = product.toJSON();
 
+    const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+
+    if (Array.isArray(productData.Reviews)) {
+      productData.Reviews = productData.Reviews.map(review => {
+        const pic = review.User?.profilePicUrl;
+        if (pic && !/^https?:\/\//i.test(pic)) {
+          review.User.profilePicUrl = `${baseUrl}${pic.startsWith('/') ? '' : '/'}${pic}`;
+        }
+        return review;
+      });
+    }
+
     const productWithDiscount = {
       ...productData,
+      images: productData.productImages || [],
       discountedPrice: calculateDiscountedPrice(productData.price, productData.discountPercentage),
       discountCategory: getDiscountCategory(productData.discountPercentage),
       ratingDistribution
@@ -188,41 +142,7 @@ exports.getProductById = async (req, res) => {
 };
 
 
-// exports.createProduct = async (req, res) => {
-//   const { name, description, price } = req.body;
-//   console.log('Creating new product');
-//   try {
-//     const result = await db.query(
-//       'INSERT INTO "Products" (name, description, price) VALUES ($1, $2, $3) RETURNING *',
-//       [name, description, price]
-//     );
-//     console.log('Product created successfully');
-//     res.status(201).json(result.rows[0]);
-//   } catch (err) {
-//     console.error('Error creating product:', err);
-//     res.status(500).json({ error: 'Failed to create product' });
-//   }
-// };
 
-// exports.updateProduct = async (req, res) => {
-//   const { id } = req.params;
-//   const { name, description, price } = req.body;
-//   console.log(`Updating product with id: ${id}`);
-//   try {
-//     const result = await db.query(
-//       'UPDATE "Products" SET name = $1, description = $2, price = $3 WHERE id = $4 RETURNING *',
-//       [name, description, price, id]
-//     );
-//     if (result.rows.length === 0) {
-//       return res.status(404).json({ error: 'Product not found' });
-//     }
-//     console.log(`Product with id ${id} updated successfully`);
-//     res.json(result.rows[0]);
-//   } catch (err) {
-//     console.error(`Error updating product with id ${id}:`, err);
-//     res.status(500).json({ error: 'Failed to update product' });
-//   }
-// };
 
 exports.createProduct = async (req, res) => {
   const { name, description, price, discountPercentage } = req.body;
@@ -252,82 +172,7 @@ exports.createProduct = async (req, res) => {
   }
 };
 
-// exports.updateProduct = async (req, res) => {
-//   const { id } = req.params;
-//   const { name, description, price, discountPercentage } = req.body;
-//   console.log(`Updating product with id: ${id}`);
-//   try {
-//     const productData = {
-//       name,
-//       description,
-//       price,
-//       discountPercentage,
-//       discountCategory: getDiscountCategory(discountPercentage)
-//     };
 
-//     const result = await db.query(
-//       'UPDATE "Products" SET name = $1, description = $2, price = $3, discountPercentage = $4, discountCategory = $5 WHERE id = $6 RETURNING *',
-//       [name, description, price, discountPercentage, productData.discountCategory, id]
-//     );
-    
-//     if (result.rows.length === 0) {
-//       return res.status(404).json({ error: 'Product not found' });
-//     }
-    
-//     console.log(`Product with id ${id} updated successfully`);
-//     res.json({
-//       ...result.rows[0],
-//       discountedPrice: calculateDiscountedPrice(price, discountPercentage)
-//     });
-//   } catch (err) {
-//     console.error(`Error updating product with id ${id}:`, err);
-//     res.status(500).json({ error: 'Failed to update product' });
-//   }
-// };
-// exports.updateProduct = async (req, res) => {
-//   const { id } = req.params;
-//   const { name, description, price, discountPercentage, categoryIds } = req.body;
-
-//   try {
-//     // Start a transaction
-//     const transaction = await sequelize.transaction();
-
-//     // Update product
-//     const [updated] = await Product.update(
-//       { name, description, price, discountPercentage },
-//       { where: { id }, transaction }
-//     );
-
-//     if (!updated) {
-//       await transaction.rollback();
-//       return res.status(404).json({ error: 'Product not found' });
-//     }
-
-//     // Update categories
-//     const product = await Product.findByPk(id, { transaction });
-//     if (categoryIds && categoryIds.length > 0) {
-//       await product.setCategories(categoryIds, { transaction });
-//     }
-
-//     // Commit transaction
-//     await transaction.commit();
-
-//     // Fetch updated product with categories
-//     const updatedProduct = await Product.findByPk(id, {
-//       include: [{
-//         model: Category,
-//         through: { attributes: [] },
-//         attributes: ['id', 'name']
-//       }]
-//     });
-
-//     res.json(updatedProduct);
-//   } catch (error) {
-//     await transaction.rollback();
-//     console.error(`Error updating product with id ${id}:`, error);
-//     res.status(500).json({ error: 'Failed to update product', details: error.message });
-//   }
-// };
 exports.updateProduct = async (req, res) => {
   const { id } = req.params;
   const { name, description, price, discountPercentage, categoryIds } = req.body;
@@ -404,17 +249,6 @@ exports.updateProduct = async (req, res) => {
   }
 };
 
-// // In productController.js
-// exports.getAllCategories = async (req, res) => {
-//   try {
-//     const categories = await Category.findAll({
-//       order: [['isMainCategory', 'DESC'], ['name', 'ASC']]
-//     });
-//     res.json(categories);
-//   } catch (error) {
-//     res.status(500).json({ error: 'Failed to fetch categories' });
-//   }
-// }
 
 // In productController.js
 exports.getAllCategories = async (req, res) => {
@@ -603,45 +437,7 @@ const countTotalProducts = async (queryOptions) => {
   return productIdsResult.length; // Return the total count of unique products
 };
 
-// const applyCategoryFilter = (queryOptions, categories) => {
-//   if (categories) {
-//     queryOptions.include = [
-//       {
-//         model: Category,
-//         through: {
-//           attributes: [] // Exclude join table columns from the result
-//         },
-//         attributes: ['id', 'name'],
-//         where: {
-//           id: {
-//             [Op.in]: categories.split(',').map(Number) // Convert categories to an array of numbers
-//           }
-//         }
-//       }
-//     ];
-//   }
 
-//   return queryOptions;
-// };
-
-// const applyCategoryFilter = (queryOptions, categories) => {
-//   if (categories) {
-//     const categoryArray = Array.isArray(categories) 
-//       ? categories 
-//       : categories.split(',');
-//     const categoryIds = categoryArray.map(Number);
-
-//     queryOptions.include = [
-//       {
-//         model: Category,
-//         through: { attributes: [] },
-//         attributes: ['id', 'name'],
-//         where: { id: { [Op.in]: categoryIds } }
-//       }
-//     ];
-//   }
-//   return queryOptions;
-// };
 const applyCategoryFilter = (queryOptions, categories) => {
   if (categories) {
     const categoryArray = Array.isArray(categories) 
@@ -668,89 +464,6 @@ const applyCategoryFilter = (queryOptions, categories) => {
 };
 
 
-
-// exports.searchProducts = async (req, res) => {
-//   try {
-//     const { 
-//       query,
-//       minPrice,
-//       maxPrice,
-//       minRating,
-//       categories,
-//       discountCategories
-//     } = req.query;
-
-//     // Base query options
-//     const queryOptions = {
-//       include: [
-//         {
-//           model: Category,
-//           through: { attributes: [] },
-//           attributes: ['id', 'name'],
-//         },
-//       ],
-//       where: {},
-//       distinct: true,
-//       subQuery: false,
-//     };
-
-//     // Apply search filters
-//     const filters = { query, minPrice, maxPrice, minRating };
-//     applyFilters(queryOptions, filters);
-
-//     // Apply category filter
-//     applyCategoryFilter(queryOptions, categories);
-
-//     // Apply discount category filter if provided
-//     if (discountCategories) {
-//       const categories = discountCategories.split(',')
-//       queryOptions.where.discountCategory = { [Op.in]: categories }
-//     }
-
-//     const products = await fetchProducts(queryOptions);
-//     const productIds = products.map(product => product.id);
-
-//     const reviews = await Review.findAll({
-//       where: { productId: { [Op.in]: productIds } }
-//     });
-
-//     const reviewsByProductId = reviews.reduce((acc, review) => {
-//       if (!acc[review.productId]) acc[review.productId] = [];
-//       acc[review.productId].push(review);
-//       return acc;
-//     }, {});
-
-//     const productsWithDetails = await Promise.all(products.map(async (product) => {
-//       const productData = product.toJSON();
-//       const productReviews = reviewsByProductId[product.id] || [];
-//       const reviewCount = productReviews.length;
-//       const avgRating = reviewCount > 0 
-//         ? (productReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1)
-//         : 0;
-
-//       return {
-//         ...productData,
-//         discountedPrice: calculateDiscountedPrice(productData.price, productData.discountPercentage),
-//         discountCategory: getDiscountCategory(productData.discountPercentage),
-//         reviewCount,
-//         avgRating,
-//         ratingDistribution: await calculateRatingDistribution(product.id),
-//         categories: product.Categories
-//       };
-//     }));
-
-//     const totalCount = await countTotalProducts(queryOptions);
-
-//     res.json({
-//       results: productsWithDetails,
-//       total: totalCount,
-//     });
-
-//   } catch (error) {
-//     console.error('Search error:', error);
-//     res.status(500).json({ error: 'Internal server error' });
-//   }
-// };
 
 exports.searchProducts = async (req, res) => {
   try {
